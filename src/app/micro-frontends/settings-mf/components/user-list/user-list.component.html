@@ -1,0 +1,108 @@
+<div class="user-list-container">
+  <div class="header-actions">
+    <h2>Usuarios</h2>
+    <div class="actions">
+      <button mat-raised-button color="primary" routerLink="/users/new" matTooltip="Crear nuevo usuario">
+        <mat-icon>person_add</mat-icon>
+        <span>Nuevo Usuario</span>
+      </button>
+      <button mat-icon-button (click)="refreshUsers()" matTooltip="Actualizar">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <app-loading></app-loading>
+  </div>
+
+  <!-- Tabla de usuarios -->
+  <div *ngIf="!loading && !error" class="users-table-container">
+    <table mat-table [dataSource]="users" class="users-table">
+      <!-- Columna Nombre -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let user">
+          <div class="user-info">
+            <mat-icon class="avatar-icon" *ngIf="!user.avatar">person</mat-icon>
+            <img *ngIf="user.avatar" [src]="user.avatar" alt="Avatar" class="avatar-img">
+            <span>{{ getFullName(user) }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Columna Email -->
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let user">{{ user.email }}</td>
+      </ng-container>
+
+      <!-- Columna Roles -->
+      <ng-container matColumnDef="roles">
+        <th mat-header-cell *matHeaderCellDef>Roles</th>
+        <td mat-cell *matCellDef="let user">
+          <div class="roles-container">
+            <mat-chip *ngFor="let role of user.roles" [class]="'role-' + role.toLowerCase()">
+              {{ role }}
+            </mat-chip>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Columna Estado -->
+      <ng-container matColumnDef="enabled">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let user">
+          <mat-chip [class]="(user.enabled ?? true) ? 'status-enabled' : 'status-disabled'">
+            {{ (user.enabled ?? true) ? 'Activo' : 'Inactivo' }}
+          </mat-chip>
+        </td>
+      </ng-container>
+
+      <!-- Columna Fecha Creación -->
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Fecha de Creación</th>
+        <td mat-cell *matCellDef="let user">
+          {{ user.createdAt | date:'short' }}
+        </td>
+      </ng-container>
+
+      <!-- Columna Acciones -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let user">
+          <button mat-icon-button (click)="onEditUser(user)" matTooltip="Editar">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button (click)="onAssignRole(user)" matTooltip="Asignar Rol">
+            <mat-icon>admin_panel_settings</mat-icon>
+          </button>
+          <button 
+            mat-icon-button 
+            (click)="onToggleEnabled(user)" 
+            [matTooltip]="(user.enabled ?? true) ? 'Deshabilitar' : 'Habilitar'"
+            [color]="(user.enabled ?? true) ? 'warn' : 'primary'">
+            <mat-icon>{{ (user.enabled ?? true) ? 'block' : 'check_circle' }}</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+
+    <!-- Estado vacío -->
+    <div *ngIf="users.length === 0" class="empty-state">
+      <mat-icon>people_outline</mat-icon>
+      <p>No hay usuarios disponibles</p>
+    </div>
+  </div>
+</div>
+

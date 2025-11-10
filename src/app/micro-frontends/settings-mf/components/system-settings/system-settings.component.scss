@@ -1,0 +1,22 @@
+.system-settings-container {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+
+  .full-width {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .checkbox-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .form-actions {
+    margin-top: 24px;
+  }
+}
+

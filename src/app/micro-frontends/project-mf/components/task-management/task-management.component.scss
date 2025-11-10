@@ -1,0 +1,248 @@
+.task-management-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+
+  .header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .header-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: #1976d2;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 500;
+        color: #333;
+      }
+
+      .task-count {
+        color: #666;
+        font-size: 16px;
+        font-weight: normal;
+      }
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+
+      button[mat-raised-button] {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        font-weight: 500;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: box-shadow 0.3s ease;
+
+        &:hover {
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+      }
+
+      button[mat-icon-button] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+  }
+
+  .filters-card {
+    margin-bottom: 24px;
+
+    .filters-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+
+      mat-form-field {
+        flex: 1;
+        min-width: 200px;
+      }
+    }
+  }
+
+  .error-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background-color: #f44336;
+    color: white;
+    border-radius: 4px;
+    margin-bottom: 24px;
+
+    mat-icon {
+      color: white;
+    }
+  }
+
+  .loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+  }
+
+  .tasks-table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+    .table-info {
+      padding: 16px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      background-color: #f5f5f5;
+
+      .info-text {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+
+        strong {
+          color: #333;
+          font-weight: 500;
+        }
+      }
+    }
+
+    .tasks-table {
+      width: 100%;
+
+      th {
+        font-weight: 600;
+        color: #333;
+        background-color: #f5f5f5;
+      }
+
+      td {
+        color: #666;
+      }
+
+      .task-title {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        strong {
+          color: #333;
+        }
+
+        .task-description-preview {
+          font-size: 12px;
+          color: #999;
+        }
+      }
+
+      .assigned-to {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .unassigned-icon {
+          color: #999;
+        }
+
+        .unassigned {
+          color: #999;
+          font-style: italic;
+        }
+      }
+
+      .no-due-date {
+        color: #999;
+        font-style: italic;
+      }
+
+      mat-chip {
+        font-size: 12px;
+        height: 24px;
+        font-weight: 500;
+      }
+    }
+
+    .empty-state-container {
+      padding: 48px 24px;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px;
+      gap: 16px;
+      text-align: center;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+
+      .empty-icon {
+        font-size: 80px;
+        width: 80px;
+        height: 80px;
+        color: #ccc;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 500;
+        color: #666;
+      }
+
+      p {
+        margin: 0;
+        font-size: 14px;
+        color: #999;
+        max-width: 400px;
+      }
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 960px) {
+  .task-management-container {
+    padding: 16px;
+
+    .tasks-table-container {
+      overflow-x: auto;
+    }
+
+    .filters-row {
+      flex-direction: column;
+    }
+  }
+}
+

@@ -1,0 +1,121 @@
+<div class="create-user-container">
+  <div class="header-actions">
+    <h2>Crear Nuevo Usuario</h2>
+    <button mat-icon-button (click)="onCancel()" matTooltip="Cancelar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="createUserForm" (ngSubmit)="onSubmit()" class="create-user-form">
+    <mat-card>
+      <mat-card-content>
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="firstName" placeholder="Ingrese el nombre">
+            <mat-icon matPrefix>person</mat-icon>
+            <mat-error *ngIf="createUserForm.get('firstName')?.hasError('required')">
+              El nombre es requerido
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('firstName')?.hasError('minlength')">
+              El nombre debe tener al menos 2 caracteres
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('firstName')?.hasError('maxlength')">
+              El nombre debe tener máximo 100 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Apellido</mat-label>
+            <input matInput formControlName="lastName" placeholder="Ingrese el apellido">
+            <mat-icon matPrefix>person</mat-icon>
+            <mat-error *ngIf="createUserForm.get('lastName')?.hasError('required')">
+              El apellido es requerido
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('lastName')?.hasError('minlength')">
+              El apellido debe tener al menos 2 caracteres
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('lastName')?.hasError('maxlength')">
+              El apellido debe tener máximo 100 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="usuario@ejemplo.com">
+            <mat-icon matPrefix>email</mat-icon>
+            <mat-error *ngIf="createUserForm.get('email')?.hasError('required')">
+              El email es requerido
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('email')?.hasError('email')">
+              Email inválido
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Contraseña</mat-label>
+            <input matInput type="password" formControlName="password" placeholder="Mínimo 6 caracteres">
+            <mat-icon matPrefix>lock</mat-icon>
+            <mat-error *ngIf="createUserForm.get('password')?.hasError('required')">
+              La contraseña es requerida
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('password')?.hasError('minlength')">
+              La contraseña debe tener al menos 6 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Confirmar Contraseña</mat-label>
+            <input matInput type="password" formControlName="confirmPassword" placeholder="Confirme la contraseña">
+            <mat-icon matPrefix>lock_outline</mat-icon>
+            <mat-error *ngIf="createUserForm.get('confirmPassword')?.hasError('required')">
+              La confirmación de contraseña es requerida
+            </mat-error>
+            <mat-error *ngIf="createUserForm.get('confirmPassword')?.hasError('passwordMismatch')">
+              Las contraseñas no coinciden
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-checkbox formControlName="enabled">
+            Usuario habilitado (puede iniciar sesión)
+          </mat-checkbox>
+        </div>
+
+        <div class="info-message">
+          <mat-icon>info</mat-icon>
+          <span>Nota: El usuario se creará con el rol VIEWER por defecto. Puedes asignar roles adicionales después de crear el usuario.</span>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button type="button" (click)="onCancel()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="createUserForm.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading" class="spinner-inline"></mat-spinner>
+          <span *ngIf="!loading">Crear Usuario</span>
+          <span *ngIf="loading">Creando...</span>
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+</div>
+
+

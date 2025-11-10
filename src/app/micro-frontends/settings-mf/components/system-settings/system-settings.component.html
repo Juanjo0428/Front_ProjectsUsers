@@ -1,0 +1,50 @@
+<div class="system-settings-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Preferencias del Sistema</mat-card-title>
+      <mat-card-subtitle>Configura tus preferencias de la aplicación</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="systemForm" (ngSubmit)="onSubmit()">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Tema</mat-label>
+          <mat-select formControlName="theme">
+            <mat-option value="light">Claro</mat-option>
+            <mat-option value="dark">Oscuro</mat-option>
+            <mat-option value="auto">Automático</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Idioma</mat-label>
+          <mat-select formControlName="language">
+            <mat-option value="es">Español</mat-option>
+            <mat-option value="en">English</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="checkbox-section">
+          <mat-checkbox formControlName="notifications">
+            Activar notificaciones
+          </mat-checkbox>
+          
+          <mat-checkbox formControlName="emailNotifications">
+            Notificaciones por email
+          </mat-checkbox>
+          
+          <mat-checkbox formControlName="autoSave">
+            Guardado automático
+          </mat-checkbox>
+        </div>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit">
+            Guardar Preferencias
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

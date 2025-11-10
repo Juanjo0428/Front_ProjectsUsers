@@ -1,0 +1,134 @@
+<div class="task-form-container">
+  <div class="header-actions">
+    <div class="header-title">
+      <mat-icon class="header-icon">assignment</mat-icon>
+      <h2>{{ isEditMode ? 'Editar Tarea' : 'Nueva Tarea' }}</h2>
+    </div>
+    <button mat-icon-button (click)="onCancel()" matTooltip="Cancelar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading && projects.length === 0" class="loading-container">
+    <app-loading></app-loading>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="taskForm" (ngSubmit)="onSubmit()" class="task-form" *ngIf="!loading || projects.length > 0">
+    <mat-card>
+      <mat-card-content>
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Proyecto</mat-label>
+            <mat-select formControlName="projectId" [disabled]="!!projectId">
+              <mat-option *ngFor="let project of projects" [value]="project.id">
+                {{ project.name }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="taskForm.get('projectId')?.hasError('required')">
+              El proyecto es requerido
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Título</mat-label>
+            <input matInput formControlName="title" placeholder="Título de la tarea">
+            <mat-error *ngIf="taskForm.get('title')?.hasError('required')">
+              El título es requerido
+            </mat-error>
+            <mat-error *ngIf="taskForm.get('title')?.hasError('minlength')">
+              El título debe tener al menos 3 caracteres
+            </mat-error>
+            <mat-error *ngIf="taskForm.get('title')?.hasError('maxlength')">
+              El título debe tener máximo 200 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Descripción</mat-label>
+            <textarea matInput formControlName="description" rows="4" placeholder="Descripción de la tarea"></textarea>
+            <mat-error *ngIf="taskForm.get('description')?.hasError('maxlength')">
+              La descripción debe tener máximo 2000 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Estado</mat-label>
+            <mat-select formControlName="status">
+              <mat-option *ngFor="let status of statusOptions" [value]="status">
+                {{ status }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Prioridad</mat-label>
+            <mat-select formControlName="priority">
+              <mat-option *ngFor="let priority of priorityOptions" [value]="priority">
+                {{ priority }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Asignado a</mat-label>
+            <mat-select formControlName="assignedToId">
+              <mat-option [value]="null">Sin asignar</mat-option>
+              <mat-option *ngFor="let user of users" [value]="user.id">
+                {{ user.firstName }} {{ user.lastName }} ({{ user.email }})
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha Vencimiento</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="dueDate">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Horas Estimadas</mat-label>
+            <input matInput type="number" formControlName="estimatedHours" placeholder="0">
+            <mat-error *ngIf="taskForm.get('estimatedHours')?.hasError('min')">
+              Las horas estimadas deben ser mayores o iguales a 0
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Etiquetas (separadas por comas)</mat-label>
+            <input matInput formControlName="tags" placeholder="etiqueta1, etiqueta2, etiqueta3">
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button type="button" (click)="onCancel()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="taskForm.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading" class="spinner-inline"></mat-spinner>
+          <span *ngIf="!loading">{{ isEditMode ? 'Actualizar' : 'Crear' }} Tarea</span>
+          <span *ngIf="loading">{{ isEditMode ? 'Actualizando...' : 'Creando...' }}</span>
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+</div>

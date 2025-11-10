@@ -1,0 +1,30 @@
+<mat-toolbar color="primary" class="header-toolbar">
+  <button mat-icon-button (click)="onToggleSidebar()" class="menu-button">
+    <mat-icon>menu</mat-icon>
+  </button>
+  
+  <span class="app-title">TCC Enterprise Hub</span>
+  
+  <span class="spacer"></span>
+  
+  <div class="user-info">
+    <span class="user-name" *ngIf="userName$ | async as name">{{ name }}</span>
+    <button mat-icon-button [matMenuTriggerFor]="userMenu">
+      <mat-icon>account_circle</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <button mat-menu-item routerLink="/settings/profile">
+        <mat-icon>settings</mat-icon>
+        <span>Configuración</span>
+      </button>
+      <button mat-menu-item routerLink="/users" *ngIf="isAdminOrManager$ | async">
+        <mat-icon>people</mat-icon>
+        <span>Administrar Usuarios</span>
+      </button>
+      <button mat-menu-item (click)="onLogout()">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar Sesión</span>
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>

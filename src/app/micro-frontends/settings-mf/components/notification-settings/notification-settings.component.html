@@ -1,0 +1,47 @@
+<div class="notification-settings-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Configuración de Notificaciones</mat-card-title>
+      <mat-card-subtitle>Gestiona cómo y cuándo recibes notificaciones</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="notificationForm" (ngSubmit)="onSubmit()">
+        <div class="checkbox-section">
+          <mat-checkbox formControlName="projectUpdates">
+            Actualizaciones de proyectos
+          </mat-checkbox>
+          
+          <mat-checkbox formControlName="taskAssignments">
+            Asignaciones de tareas
+          </mat-checkbox>
+          
+          <mat-checkbox formControlName="deadlineReminders">
+            Recordatorios de fechas límite
+          </mat-checkbox>
+          
+          <mat-checkbox formControlName="teamMessages">
+            Mensajes del equipo
+          </mat-checkbox>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Frecuencia de Emails</mat-label>
+          <mat-select formControlName="emailFrequency">
+            <mat-option value="realtime">En tiempo real</mat-option>
+            <mat-option value="daily">Resumen diario</mat-option>
+            <mat-option value="weekly">Resumen semanal</mat-option>
+            <mat-option value="never">Nunca</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="form-actions">
+          <button mat-raised-button color="primary" type="submit">
+            Guardar Configuración
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

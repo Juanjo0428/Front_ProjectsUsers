@@ -1,0 +1,193 @@
+<div class="task-management-container">
+  <div class="header-actions">
+    <div class="header-title">
+      <mat-icon class="header-icon">assignment</mat-icon>
+      <h2>Listado de Tareas</h2>
+      <span class="task-count" *ngIf="!loading && tasks.length > 0">
+        ({{ getFilteredTasks().length }} {{ getFilteredTasks().length === 1 ? 'tarea' : 'tareas' }})
+      </span>
+    </div>
+    <div class="actions">
+      <button mat-raised-button color="primary" (click)="onCreateTask()">
+        <mat-icon>add</mat-icon>
+        Nueva Tarea
+      </button>
+      <button mat-icon-button (click)="refreshTasks()" matTooltip="Actualizar">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Proyecto</mat-label>
+          <mat-select [(ngModel)]="selectedProject">
+            <mat-option value="all">Todos los proyectos</mat-option>
+            <mat-option *ngFor="let project of projects" [value]="project.id">
+              {{ project.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <mat-select [(ngModel)]="selectedStatus">
+            <mat-option value="all">Todos los estados</mat-option>
+            <mat-option *ngFor="let status of getStatusOptions()" [value]="status">
+              {{ status }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Asignado a</mat-label>
+          <mat-select [(ngModel)]="selectedUser">
+            <mat-option value="all">Todos los usuarios</mat-option>
+            <mat-option value="unassigned">Sin asignar</mat-option>
+            <mat-option *ngFor="let user of users" [value]="user.id">
+              {{ user.firstName }} {{ user.lastName }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <app-loading></app-loading>
+  </div>
+
+  <!-- Tabla de tareas -->
+  <div *ngIf="!loading && !error">
+    <!-- Tabla con tareas -->
+    <div *ngIf="getFilteredTasks().length > 0" class="tasks-table-container">
+      <div class="table-info">
+        <p class="info-text">
+          Mostrando <strong>{{ getFilteredTasks().length }}</strong> 
+          {{ getFilteredTasks().length === 1 ? 'tarea' : 'tareas' }}
+          <span *ngIf="tasks.length !== getFilteredTasks().length">
+            de <strong>{{ tasks.length }}</strong> total
+          </span>
+        </p>
+      </div>
+      <table mat-table [dataSource]="getFilteredTasks()" class="tasks-table">
+        <!-- Columna Título -->
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Título</th>
+          <td mat-cell *matCellDef="let task">
+            <div class="task-title">
+              <strong>{{ task.title }}</strong>
+              <span *ngIf="task.description" class="task-description-preview">
+                {{ task.description.substring(0, 50) }}{{ task.description.length > 50 ? '...' : '' }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Columna Proyecto -->
+        <ng-container matColumnDef="project">
+          <th mat-header-cell *matHeaderCellDef>Proyecto</th>
+          <td mat-cell *matCellDef="let task">{{ getProjectName(task.projectId) }}</td>
+        </ng-container>
+
+        <!-- Columna Estado -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let task">
+            <mat-chip [style.background-color]="getStatusColor(task.status)" [style.color]="'white'">
+              {{ task.status }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Columna Prioridad -->
+        <ng-container matColumnDef="priority">
+          <th mat-header-cell *matHeaderCellDef>Prioridad</th>
+          <td mat-cell *matCellDef="let task">
+            <mat-chip [style.background-color]="getPriorityColor(task.priority)" [style.color]="'white'">
+              {{ task.priority }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Columna Asignado a -->
+        <ng-container matColumnDef="assignedTo">
+          <th mat-header-cell *matHeaderCellDef>Asignado a</th>
+          <td mat-cell *matCellDef="let task">
+            <div class="assigned-to">
+              <mat-icon *ngIf="!task.assignedToId" class="unassigned-icon">person_off</mat-icon>
+              <span [class.unassigned]="!task.assignedToId">
+                {{ getUserName(task.assignedToId) }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Columna Fecha Vencimiento -->
+        <ng-container matColumnDef="dueDate">
+          <th mat-header-cell *matHeaderCellDef>Fecha Vencimiento</th>
+          <td mat-cell *matCellDef="let task">
+            <span *ngIf="task.dueDate; else noDueDate">
+              {{ getDueDate(task.dueDate) | date:'short' }}
+            </span>
+            <ng-template #noDueDate>
+              <span class="no-due-date">Sin fecha</span>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Columna Acciones -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let task">
+            <button mat-icon-button (click)="onViewTask(task)" matTooltip="Ver en Kanban">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onEditTask(task)" matTooltip="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="onDeleteTask(task)" matTooltip="Eliminar">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="getFilteredTasks().length === 0" class="empty-state-container">
+      <div class="empty-state">
+        <mat-icon class="empty-icon">assignment</mat-icon>
+        <h3>No hay tareas disponibles</h3>
+        <p *ngIf="tasks.length === 0">Aún no se han creado tareas en ningún proyecto.</p>
+        <p *ngIf="tasks.length > 0 && getFilteredTasks().length === 0">
+          No hay tareas que coincidan con los filtros seleccionados.
+        </p>
+        <button mat-raised-button color="primary" (click)="onCreateTask()">
+          <mat-icon>add</mat-icon>
+          Crear Primera Tarea
+        </button>
+        <button *ngIf="tasks.length > 0 && getFilteredTasks().length === 0" 
+                mat-button 
+                (click)="clearFilters()"
+                style="margin-top: 8px;">
+          Limpiar Filtros
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

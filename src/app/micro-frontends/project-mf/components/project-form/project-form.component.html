@@ -1,0 +1,99 @@
+<div class="project-form-container">
+  <div class="header-actions">
+    <div class="header-title">
+      <mat-icon class="header-icon">folder</mat-icon>
+      <h2>{{ isEditMode ? 'Editar Proyecto' : 'Nuevo Proyecto' }}</h2>
+    </div>
+    <button mat-icon-button (click)="onCancel()" matTooltip="Cancelar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Formulario -->
+  <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="project-form">
+    <mat-card>
+      <mat-card-content>
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Nombre del Proyecto</mat-label>
+            <input matInput formControlName="name" placeholder="Nombre del proyecto">
+            <mat-error *ngIf="projectForm.get('name')?.hasError('required')">
+              El nombre es obligatorio
+            </mat-error>
+            <mat-error *ngIf="projectForm.get('name')?.hasError('minlength')">
+              El nombre debe tener al menos 3 caracteres
+            </mat-error>
+            <mat-error *ngIf="projectForm.get('name')?.hasError('maxlength')">
+              El nombre debe tener máximo 200 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Descripción</mat-label>
+            <textarea matInput formControlName="description" rows="4" placeholder="Descripción detallada del proyecto"></textarea>
+            <mat-error *ngIf="projectForm.get('description')?.hasError('required')">
+              La descripción es obligatoria
+            </mat-error>
+            <mat-error *ngIf="projectForm.get('description')?.hasError('minlength')">
+              La descripción debe tener al menos 10 caracteres
+            </mat-error>
+            <mat-error *ngIf="projectForm.get('description')?.hasError('maxlength')">
+              La descripción debe tener máximo 2000 caracteres
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Estado</mat-label>
+            <mat-select formControlName="status">
+              <mat-option *ngFor="let status of statusOptions" [value]="status">
+                {{ getStatusLabel(status) }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="projectForm.get('status')?.hasError('required')">
+              El estado es obligatorio
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha Inicio</mat-label>
+            <input matInput [matDatepicker]="picker1" formControlName="startDate">
+            <mat-datepicker-toggle matIconSuffix [for]="picker1"></mat-datepicker-toggle>
+            <mat-datepicker #picker1></mat-datepicker>
+            <mat-error *ngIf="projectForm.get('startDate')?.hasError('required')">
+              La fecha de inicio es obligatoria
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Fecha Fin (Opcional)</mat-label>
+            <input matInput [matDatepicker]="picker2" formControlName="endDate">
+            <mat-datepicker-toggle matIconSuffix [for]="picker2"></mat-datepicker-toggle>
+            <mat-datepicker #picker2></mat-datepicker>
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button mat-button type="button" (click)="onCancel()" [disabled]="loading">
+          Cancelar
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="projectForm.invalid || loading">
+          <mat-spinner diameter="20" *ngIf="loading" class="spinner-inline"></mat-spinner>
+          <span *ngIf="!loading">{{ isEditMode ? 'Actualizar' : 'Crear' }} Proyecto</span>
+          <span *ngIf="loading">{{ isEditMode ? 'Actualizando...' : 'Creando...' }}</span>
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </form>
+</div>
+

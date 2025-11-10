@@ -1,0 +1,65 @@
+<div class="kanban-board-container">
+  <div class="kanban-header">
+    <h2>Tablero Kanban</h2>
+    <button mat-raised-button color="primary" (click)="onTaskClick(createEmptyTask())">
+      <mat-icon>add</mat-icon>
+      Nueva Tarea
+    </button>
+  </div>
+
+  <div class="kanban-board" *ngIf="!(loading$ | async)">
+    <div class="kanban-column" *ngFor="let column of columns" 
+         cdkDropList
+         [cdkDropListData]="column.tasks"
+         [cdkDropListConnectedTo]="getConnectedColumns(column.id)"
+         [id]="column.id"
+         class="kanban-column-wrapper"
+         (cdkDropListDropped)="drop($event)">
+      <div class="column-header">
+        <h3>{{ column.title }}</h3>
+        <span class="task-count">{{ column.tasks.length }}</span>
+      </div>
+      
+      <div class="column-content">
+        <div class="kanban-card" 
+             *ngFor="let task of column.tasks" 
+             cdkDrag
+             (click)="onTaskClick(task)">
+          <div class="card-header">
+            <span class="task-title">{{ task.title }}</span>
+            <span class="task-priority" 
+                  *ngIf="task.priority"
+                  [style.background-color]="getPriorityColor(task.priority)">
+              {{ task.priority }}
+            </span>
+          </div>
+          
+          <div class="card-body">
+            <p class="task-description">{{ task.description }}</p>
+            <div class="task-meta">
+              <span class="task-assignee" *ngIf="task.assignedToName">
+                <mat-icon>person</mat-icon>
+                {{ task.assignedToName }}
+              </span>
+              <span class="task-due-date" *ngIf="task.dueDate">
+                <mat-icon>calendar_today</mat-icon>
+                {{ task.dueDate | date:'short' }}
+              </span>
+            </div>
+            <div class="task-tags" *ngIf="task.tags?.length">
+              <span *ngFor="let tag of task.tags" class="tag">{{ tag }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="empty-column" *ngIf="column.tasks.length === 0">
+          <p>No hay tareas</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading$ | async" class="loading-container">
+    <app-loading></app-loading>
+  </div>
+</div>

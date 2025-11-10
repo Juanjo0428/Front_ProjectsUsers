@@ -1,0 +1,185 @@
+<div class="project-list-container">
+  <div class="header-actions">
+    <div class="header-title">
+      <mat-icon class="header-icon">folder</mat-icon>
+      <h2>Listado de Proyectos</h2>
+      <span class="project-count" *ngIf="!loading && projects.length > 0">
+        ({{ filteredProjects.length }} {{ filteredProjects.length === 1 ? 'proyecto' : 'proyectos' }})
+      </span>
+    </div>
+    <div class="actions">
+      <button mat-raised-button color="primary" routerLink="/projects/new">
+        <mat-icon>add</mat-icon>
+        Nuevo Proyecto
+      </button>
+      <button mat-icon-button (click)="refreshProjects()" matTooltip="Actualizar">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <mat-card class="filters-card">
+    <mat-card-content>
+      <div class="filters-row">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Buscar</mat-label>
+          <input matInput 
+                 [(ngModel)]="searchTerm" 
+                 (ngModelChange)="onSearchChange()"
+                 placeholder="Buscar por nombre, descripción o propietario">
+          <mat-icon matPrefix>search</mat-icon>
+          <button mat-icon-button matSuffix *ngIf="searchTerm" (click)="searchTerm = ''; onSearchChange()" matTooltip="Limpiar búsqueda">
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Estado</mat-label>
+          <mat-select [(ngModel)]="selectedStatus" (selectionChange)="onStatusFilterChange()">
+            <mat-option value="all">Todos los estados</mat-option>
+            <mat-option *ngFor="let status of statusOptions" [value]="status">
+              {{ getStatusLabel(status) }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button *ngIf="selectedStatus !== 'all' || searchTerm" 
+                mat-button 
+                (click)="clearFilters()"
+                matTooltip="Limpiar filtros">
+          <mat-icon>clear</mat-icon>
+          Limpiar Filtros
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="error-message">
+    <mat-icon>error</mat-icon>
+    <span>{{ error }}</span>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <app-loading></app-loading>
+  </div>
+
+  <!-- Tabla de proyectos -->
+  <div *ngIf="!loading && !error">
+    <!-- Tabla con proyectos -->
+    <div *ngIf="filteredProjects.length > 0" class="projects-table-container">
+      <div class="table-info">
+        <p class="info-text">
+          Mostrando <strong>{{ filteredProjects.length }}</strong> 
+          {{ filteredProjects.length === 1 ? 'proyecto' : 'proyectos' }}
+          <span *ngIf="projects.length !== filteredProjects.length">
+            de <strong>{{ projects.length }}</strong> total
+          </span>
+        </p>
+      </div>
+      <table mat-table [dataSource]="filteredProjects" class="projects-table">
+        <!-- Columna Nombre -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let project">
+            <div class="project-name">
+              <strong>{{ project.name }}</strong>
+              <span *ngIf="project.description" class="project-description-preview">
+                {{ project.description.substring(0, 50) }}{{ project.description.length > 50 ? '...' : '' }}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Columna Estado -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell *matCellDef="let project">
+            <mat-chip [style.background-color]="getStatusColor(project.status)" [style.color]="'white'">
+              {{ getStatusLabel(project.status) }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Columna Propietario -->
+        <ng-container matColumnDef="owner">
+          <th mat-header-cell *matHeaderCellDef>Propietario</th>
+          <td mat-cell *matCellDef="let project">
+            <div class="owner-info">
+              <mat-icon>person</mat-icon>
+              <span>{{ project.ownerName }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Columna Fecha Inicio -->
+        <ng-container matColumnDef="startDate">
+          <th mat-header-cell *matHeaderCellDef>Fecha Inicio</th>
+          <td mat-cell *matCellDef="let project">
+            <div class="date-info">
+              <mat-icon>calendar_today</mat-icon>
+              <span>{{ project.startDate | date:'short' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Columna Fecha Fin -->
+        <ng-container matColumnDef="endDate">
+          <th mat-header-cell *matHeaderCellDef>Fecha Fin</th>
+          <td mat-cell *matCellDef="let project">
+            <span *ngIf="project.endDate; else noEndDate">
+              {{ project.endDate | date:'short' }}
+            </span>
+            <ng-template #noEndDate>
+              <span class="no-date">Sin fecha</span>
+            </ng-template>
+          </td>
+        </ng-container>
+
+        <!-- Columna Acciones -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let project">
+            <button mat-icon-button (click)="onViewProject(project.id)" matTooltip="Ver detalles">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button (click)="onEditProject(project.id)" matTooltip="Editar">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="onDeleteProject(project)" matTooltip="Eliminar">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+
+    <!-- Estado vacío -->
+    <div *ngIf="filteredProjects.length === 0" class="empty-state-container">
+      <div class="empty-state">
+        <mat-icon class="empty-icon">folder_open</mat-icon>
+        <h3>No hay proyectos disponibles</h3>
+        <p *ngIf="projects.length === 0">Aún no se han creado proyectos.</p>
+        <p *ngIf="projects.length > 0 && filteredProjects.length === 0">
+          No hay proyectos que coincidan con los filtros seleccionados.
+        </p>
+        <button mat-raised-button color="primary" routerLink="/projects/new">
+          <mat-icon>add</mat-icon>
+          Crear Primer Proyecto
+        </button>
+        <button *ngIf="projects.length > 0 && filteredProjects.length === 0" 
+                mat-button 
+                (click)="clearFilters()"
+                style="margin-top: 8px;">
+          Limpiar Filtros
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

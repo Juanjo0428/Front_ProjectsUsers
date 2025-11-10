@@ -1,0 +1,100 @@
+<div class="calendar-view-container">
+  <div class="calendar-header">
+    <div class="header-controls">
+      <button mat-icon-button (click)="previousMonth()">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <h2>{{ getMonthYearLabel() }}</h2>
+      <button mat-icon-button (click)="nextMonth()">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button (click)="goToToday()">
+        <mat-icon>today</mat-icon>
+        Hoy
+      </button>
+      <mat-button-toggle-group [value]="viewMode">
+        <mat-button-toggle value="month">
+          <mat-icon>view_module</mat-icon>
+          Mes
+        </mat-button-toggle>
+        <mat-button-toggle value="week">
+          <mat-icon>view_week</mat-icon>
+          Semana
+        </mat-button-toggle>
+        <mat-button-toggle value="day">
+          <mat-icon>view_day</mat-icon>
+          Día
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+  </div>
+
+  <div class="calendar-grid" *ngIf="viewMode === 'month'">
+    <!-- Días de la semana -->
+    <div class="calendar-day-header" *ngFor="let day of daysOfWeek">
+      {{ day }}
+    </div>
+
+    <!-- Días del mes -->
+    <div class="calendar-day"
+         *ngFor="let day of getDaysInMonth()"
+         [class.today]="isToday(day)"
+         [class.selected]="isSelected(day)"
+         [class.other-month]="!isCurrentMonth(day)"
+         (click)="selectDate(day)">
+      <div class="day-number">{{ day.getDate() }}</div>
+      <div class="day-events">
+        <div class="event-dot" 
+             *ngFor="let event of getEventsForDate(day)"
+             [style.background-color]="event.color"
+             [matTooltip]="event.title">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista de semana (simplificada) -->
+  <div class="week-view" *ngIf="viewMode === 'week'">
+    <div class="week-day" *ngFor="let day of getWeekDays()">
+      <div class="week-day-header">
+        <span class="week-day-name">{{ daysOfWeek[day.getDay()] }}</span>
+        <span class="week-day-number">{{ day.getDate() }}</span>
+      </div>
+      <div class="week-day-events">
+        <div class="week-event" 
+             *ngFor="let event of getEventsForDate(day)"
+             [style.background-color]="event.color">
+          {{ event.title }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista de día -->
+  <div class="day-view" *ngIf="viewMode === 'day'">
+    <div class="day-header">
+      <h3>{{ selectedDate | date:'fullDate' }}</h3>
+    </div>
+    <div class="day-events-list">
+      <div class="day-event-item" 
+           *ngFor="let event of getEventsForDate(selectedDate)"
+           [style.border-left-color]="event.color">
+        <div class="event-time">{{ event.start | date:'shortTime' }}</div>
+        <div class="event-details">
+          <div class="event-title">{{ event.title }}</div>
+          <div class="event-type">{{ event.type }}</div>
+        </div>
+      </div>
+      <div class="no-events" *ngIf="getEventsForDate(selectedDate).length === 0">
+        No hay eventos para este día
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading$ | async" class="loading-container">
+    <app-loading></app-loading>
+  </div>
+</div>
+
